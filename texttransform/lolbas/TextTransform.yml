@@ -1,37 +1,39 @@
 ---
 Name: TextTransform.exe
-Description: Microsoft Visual Studio T4 command-line host used to transform text templates containing C# or VB code.
+Description: Microsoft Visual Studio T4 command-line host used to transform text templates containing executable C# or VB code.
 Author: 'Cory Rondorf (@r0nd-0)'
 Created: 2026-11-17
 Commands:
   - Command: TextTransform.exe -out C:\Users\Public\output.txt {PATH_ABSOLUTE:.tt}
-    Description: Compiles and executes caller-controlled inline C# or VB template code in-process through TextTransformCore.exe. Template code can call native APIs through P/Invoke without a separate payload executable or DLL.
+    Description: Compiles and executes caller-controlled inline C# or VB template code in the TextTransform.exe process. Template code can call native APIs through P/Invoke without a separate payload executable or DLL.
     Usecase: Execute arbitrary inline C# or VB through a Microsoft-signed Visual Studio utility.
     Category: Execute
     Privileges: User
     MitreID: T1127
     OperatingSystem: Windows 10, Windows 11
     Tags:
-      - Execute: C#
+      - Execute: CSharp
   - Command: TextTransform.exe -out C:\Users\Public\output.txt {PATH_ABSOLUTE:.tt}
-    Description: Inline template code is compiled and executed in-process, so no separate attacker executable or DLL is required for an executable-only application-control policy to evaluate.
-    Usecase: Bypass application allow-listing that trusts signed executables but does not inspect caller-controlled template content.
+    Description: Inline template code is compiled and executed in-process, so no separate attacker executable or DLL is required. This may bypass an executable-only application-control policy that allows TextTransform.exe but does not constrain caller-controlled template content; other controls may still block the behavior.
+    Usecase: Bypass executable-only application allow-listing that trusts TextTransform.exe without inspecting template content.
     Category: AWL Bypass
     Privileges: User
     MitreID: T1127
     OperatingSystem: Windows 10, Windows 11
     Tags:
-      - Execute: C#
+      - Execute: CSharp
 Full_Path:
   - Path: C:\Program Files\Microsoft Visual Studio\2022\Community\Common7\IDE\TextTransform.exe
-  - Path: C:\Program Files\Microsoft Visual Studio\2022\Community\Common7\IDE\TextTransformCore.exe
+  - Path: C:\Program Files\Microsoft Visual Studio\2022\Professional\Common7\IDE\TextTransform.exe
+  - Path: C:\Program Files\Microsoft Visual Studio\2022\Enterprise\Common7\IDE\TextTransform.exe
 Code_Sample:
-  - Code: https://github.com/r0nd-0/lolbas-findings/blob/main/texttransform/POC/msgbox.tt
+  - Code: https://github.com/r0nd-0/lolbas-findings/blob/main/texttransform/validation/pinvoke-canary.tt
 Detection:
-  - IOC: TextTransform.exe or TextTransformCore.exe launched by an interactive or non-build parent.
+  - IOC: TextTransform.exe launched by an interactive or non-build parent.
   - IOC: A template argument located in a user-writable, temporary, or download directory.
-  - IOC: TextTransformCore.exe loading an unsigned assembly, making a network connection, or spawning a child process.
+  - IOC: TextTransform.exe loading an unsigned assembly, making a network connection, or spawning a child process.
 Resources:
   - Link: https://github.com/r0nd-0/lolbas-findings/tree/main/texttransform
+  - Link: https://learn.microsoft.com/en-us/visualstudio/modeling/generating-files-with-the-texttransform-utility
 Acknowledgement:
   - Person: 'Cory Rondorf (@r0nd-0)'
